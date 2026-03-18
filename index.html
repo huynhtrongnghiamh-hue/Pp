@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tool Giải Mã Script</title>
+<style>
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+textarea {
+    width: 90%;
+    height: 150px;
+    margin: 10px;
+    border-radius: 10px;
+    padding: 10px;
+}
+button {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: lime;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🔓 Tool Giải Mã Script</h2>
+
+<textarea id="input" placeholder="Dán code bị mã hóa vào đây..."></textarea>
+<br>
+<button onclick="decodeAll()">Giải mã</button>
+
+<textarea id="output" placeholder="Kết quả sẽ hiện ở đây..."></textarea>
+
+<script>
+function decodeBase64(str) {
+    try {
+        return atob(str);
+    } catch {
+        return null;
+    }
+}
+
+function decodeURL(str) {
+    try {
+        return decodeURIComponent(str);
+    } catch {
+        return null;
+    }
+}
+
+function decodeHex(str) {
+    try {
+        let hex = str.replace(/\\x/g, '');
+        let result = '';
+        for (let i = 0; i < hex.length; i += 2) {
+            result += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+        }
+        return result;
+    } catch {
+        return null;
+    }
+}
+
+function decodeUnicode(str) {
+    try {
+        return str.replace(/\\u[\dA-F]{4}/gi, function(match) {
+            return String.fromCharCode(parseInt(match.replace(/\\u/g, ''), 16));
+        });
+    } catch {
+        return null;
+    }
+}
+
+function decodeAll() {
+    let input = document.getElementById("input").value;
+    let results = [];
+
+    let base64 = decodeBase64(input);
+    if (base64) results.push("Base64:\n" + base64);
+
+    let url = decodeURL(input);
+    if (url) results.push("URL Decode:\n" + url);
+
+    let hex = decodeHex(input);
+    if (hex) results.push("Hex:\n" + hex);
+
+    let uni = decodeUnicode(input);
+    if (uni) results.push("Unicode:\n" + uni);
+
+    if (results.length === 0) {
+        document.getElementById("output").value = "Không nhận diện được kiểu mã hóa!";
+    } else {
+        document.getElementById("output").value = results.join("\n\n----------------\n\n");
+    }
+}
+</script>
+
+</body>
+</html>
